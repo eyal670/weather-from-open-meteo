@@ -67,6 +67,7 @@ function windDir(deg){
   const dirs=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
   return dirs[Math.round(deg/22.5)%16];
 }
+function f2c(f){return(f-32*5/9).toFixed(1);}
 
 function load(){
   const q=document.getElementById('locInput').value.trim();
@@ -82,7 +83,7 @@ function load(){
       }
       const loc=g.results[0];
       document.getElementById('loc').textContent=
-        loc.name+', '+loc.country||'';
+        loc.name+', '+(loc.country||'');
       fetchForecast(loc.latitude,loc.longitude);
     }).catch(e=>document.getElementById('desc').textContent='Error: '+e);
   } else {
@@ -99,7 +100,7 @@ function load(){
 function fetchForecast(lat,lon){
   const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+
     '&longitude='+lon+
-    '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,precipitation,weather_code,cloud_cover,uv_index,dew_point_2m,pressure_msl'+
+    '&current=is_day,temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,precipitation,weather_code,cloud_cover,uv_index,dew_point_2m,pressure_msl'+
     '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,sunrise,sunset,weather_code,wind_speed_10m_max'+
     '&hourly=temperature_2m,precipitation_probability,wind_speed_10m,wind_gusts_10m,relative_humidity_2m,weather_code'+
     '&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&forecast_days=5';
@@ -111,6 +112,10 @@ function fetchForecast(lat,lon){
 
     document.getElementById('desc').textContent=WMO[c.weather_code]||'—';
 
+    const variant=c.is_day===1?'day':'night';
+    document.getElementById('icon').src=
+      'https://open-meteo.com/img/icons/'+c.weather_code+'/'+variant+'_64.png';
+
     const nowIdx=h.time.findIndex(t=>t>=c.time);
     const startIdx=Math.max(0,nowIdx);
 
@@ -118,10 +123,9 @@ function fetchForecast(lat,lon){
       'Hourly – '+fmtDate(day.time[0])+' (every 3h)';
 
     const items=[
-      ['Temp',c.temperature_2m.toFixed(1)+'°F',
-        (c.temperature_2m-32*5/9).toFixed(1)+'°C'],
+      ['Temp',c.temperature_2m.toFixed(1)+'°F',f2c(c.temperature_2m)+'°C'],
       ['Feels Like',c.apparent_temperature.toFixed(1)+'°F',
-        (c.apparent_temperature-32*5/9).toFixed(1)+'°C'],
+        f2c(c.apparent_temperature)+'°C'],
       ['Humidity',c.relative_humidity_2m+'%',''],
       ['Wind',c.wind_speed_10m.toFixed(1)+' mph',
         windDir(c.wind_direction_10m)+' ('+c.wind_direction_10m+'°)'],
@@ -129,7 +133,8 @@ function fetchForecast(lat,lon){
       ['UV Index',c.uv_index?.toFixed(1)||'—',''],
       ['Cloud Cover',c.cloud_cover+'%',''],
       ['Precip',c.precipitation.toFixed(2)+' in',''],
-      ['Dew Point',c.dew_point_2m.toFixed(1)+'°F','']
+      ['Dew Point',c.dew_point_2m.toFixed(1)+'°F',
+        f2c(c.dew_point_2m)+'°C']
     ];
     document.getElementById('grid').innerHTML=items.map(i=>
       `<div class="item"><div class="label">${i[0]}</div>
@@ -137,8 +142,10 @@ function fetchForecast(lat,lon){
        ${i[2]?`<div class="sub">${i[2]}</div>`:''}</div>`).join('');
 
     const dayItems=[
-      ['Min Temp',day.temperature_2m_min[0].toFixed(1)+'°F',''],
-      ['Max Temp',day.temperature_2m_max[0].toFixed(1)+'°F',''],
+      ['Min Temp',day.temperature_2m_min[0].toFixed(1)+'°F',
+        f2c(day.temperature_2m_min[0])+'°C'],
+      ['Max Temp',day.temperature_2m_max[0].toFixed(1)+'°F',
+        f2c(day.temperature_2m_max[0])+'°C'],
       ['Precip',day.precipitation_sum[0].toFixed(2)+' in',''],
       ['Sunrise',fmtTime(day.sunrise[0]),''],
       ['Sunset',fmtTime(day.sunset[0]),''],
@@ -152,8 +159,8 @@ function fetchForecast(lat,lon){
     document.getElementById('forecast').innerHTML=
       day.time.map((dt,i)=>
         `<div class="item"><div class="label">${fmtDate(dt)}</div>
-         <div class="val">${day.temperature_2m_max[i].toFixed(0)}°F</div>
-         <div class="sub">Min ${day.temperature_2m_min[i].toFixed(0)}°F</div>
+         <div class="val">${day.temperature_2m_max[i].toFixed(0)}°F / ${f2c(day.temperature_2m_max[i])}°C</div>
+         <div class="sub">Min ${day.temperature_2m_min[i].toFixed(0)}°F / ${f2c(day.temperature_2m_min[i])}°C</div>
          <div class="sub">${fmtTime(day.sunrise[i])} → ${fmtTime(day.sunset[i])}</div>
          <div class="sub">${WMO[day.weather_code[i]]||'—'}</div></div>`
       ).join('');
@@ -163,7 +170,7 @@ function fetchForecast(lat,lon){
       const hr=h.time[i].split('T')[1].split(':').slice(0,2).join(':');
       html+=`<tr>
         <td>${hr}</td>
-        <td>${h.temperature_2m[i].toFixed(1)}°F</td>
+        <td>${h.temperature_2m[i].toFixed(1)}°F / ${f2c(h.temperature_2m[i])}°C</td>
         <td>${h.precipitation_probability[i]||0}%</td>
         <td>${h.wind_speed_10m[i].toFixed(1)}mph</td>
         <td>${h.wind_gusts_10m[i].toFixed(1)}mph</td>
