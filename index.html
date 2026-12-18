@@ -162,7 +162,7 @@ document.getElementById('icon').textContent=
     document.getElementById('forecast').innerHTML=
       day.time.map((dt,i)=>
         `<div class="item"><div class="label">${fmtDate(dt)}</div>
-         <div class="val">${day.temperature_2m_max[i].toFixed(0)}°F / ${f2c(day.temperature_2m_max[i])}°C</div>
+         <div class="val">${day.temperature_2m_max[i].toFixed(0)}°F\n${f2c(day.temperature_2m_max[i])}°C</div>
          <div class="sub">Min ${day.temperature_2m_min[i].toFixed(0)}°F / ${f2c(day.temperature_2m_min[i])}°C</div>
          <div class="sub">${fmtTime(day.sunrise[i])} → ${fmtTime(day.sunset[i])}</div>
          <div class="sub">${WMO[day.weather_code[i]]||'—'}</div></div>`
