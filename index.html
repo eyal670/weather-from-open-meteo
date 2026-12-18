@@ -36,7 +36,7 @@ th{color:#888;font-weight:500}
   <button onclick="load()">Go</button>
 </div>
 <h1 id="loc"></h1>
-<img id="icon" class="icon" alt="">
+<div id="icon" style="font-size:3rem;text-align:center"></div>
 <div id="desc" style="text-align:center;margin-bottom:1rem"></div>
 
 <section><h2>Current</h2><div class="grid" id="grid"></div></section>
@@ -100,7 +100,7 @@ function load(){
 function fetchForecast(lat,lon){
   const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+
     '&longitude='+lon+
-    '&current=is_day,temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,precipitation,weather_code,cloud_cover,uv_index,dew_point_2m,pressure_msl'+
+    '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,precipitation,weather_code,cloud_cover,uv_index,dew_point_2m,pressure_msl'+
     '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,sunrise,sunset,weather_code,wind_speed_10m_max'+
     '&hourly=temperature_2m,precipitation_probability,wind_speed_10m,wind_gusts_10m,relative_humidity_2m,weather_code'+
     '&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&forecast_days=5';
@@ -112,9 +112,12 @@ function fetchForecast(lat,lon){
 
     document.getElementById('desc').textContent=WMO[c.weather_code]||'—';
 
-    const variant=c.is_day===1?'day':'night';
-    document.getElementById('icon').src=
-      'https://open-meteo.com/img/icons/'+c.weather_code+'/'+variant+'_64.png';
+    const EMOJI={0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',
+51:'🌦️',53:'🌦️',55:'🌧️',61:'🌧️',63:'🌧️',65:'🌧️',
+71:'🌨️',73:'🌨️',75:'❄️',80:'🌦️',81:'🌧️',82:'🌧️',
+95:'⛈️',96:'⛈️',99:'⛈️'};
+document.getElementById('icon').textContent=
+  EMOJI[c.weather_code]||'🌡️';
 
     const nowIdx=h.time.findIndex(t=>t>=c.time);
     const startIdx=Math.max(0,nowIdx);
