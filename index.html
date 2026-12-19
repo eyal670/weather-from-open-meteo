@@ -10,12 +10,13 @@
 body{font-family:system-ui,sans-serif;margin:0;padding:1rem;
      background:#0f0f1a;color:#eee}
 h1{font-size:1.1rem;text-align:center;margin:.5rem 0}
-.loc-row{display:flex;gap:.5rem;justify-content:center;margin-bottom:1rem}
+.loc-row{display:flex;gap:.5rem;justify-content:center;margin-bottom:.3rem}
 .loc-row input{flex:1;max-width:200px;padding:.5rem .7rem;
   border:1px solid #333;border-radius:8px;background:#1a1a2e;
   color:#eee;font-size:.9rem}
 .loc-row button{padding:.5rem .8rem;border:none;border-radius:8px;
   background:#2a6dd6;color:#fff;font-size:.9rem}
+#updated{text-align:center;font-size:.7rem;color:#666;margin:.3rem 0 1rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.5rem;margin-bottom:1rem}
 .item{background:#1a1a2e;border-radius:10px;padding:.6rem .8rem}
 .item .label{font-size:.7rem;color:#888;text-transform:uppercase}
@@ -34,13 +35,15 @@ th{color:#888;font-weight:500}
   <input id="locInput" placeholder="City (blank = auto)"
     onkeydown="if(event.key==='Enter')load()">
   <button onclick="load()">Go</button>
+  <button onclick="load()" title="Refresh">↻</button>
 </div>
 <h1 id="loc"></h1>
+<p id="updated"></p>
 <div id="icon" style="font-size:3rem;text-align:center"></div>
 <div id="desc" style="text-align:center;margin-bottom:1rem"></div>
 
 <section><h2>Current</h2><div class="grid" id="grid"></div></section>
-<section><h2>Today</h2><div class="grid" id="daygrid"></div></section>
+<section><h2>Today</h2><div class="grid" id="daygrid"></section>
 <section><h2>Forecast (5 days)</h2><div class="grid" id="forecast"></div></section>
 <section><h2 id="hourlyTitle">Hourly (every 3h)</h2>
 <div style="overflow-x:auto"><table id="hourly"></table></div></section>
@@ -106,6 +109,9 @@ function fetchForecast(lat,lon){
     '&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&forecast_days=5';
 
   fetch(url).then(r=>r.json()).then(d=>{
+    document.getElementById('updated').textContent=
+      'Last updated: '+new Date().toLocaleString();
+
     const c=d.current;
     const day=d.daily;
     const h=d.hourly;
@@ -162,7 +168,7 @@ document.getElementById('icon').textContent=
     document.getElementById('forecast').innerHTML=
       day.time.map((dt,i)=>
         `<div class="item"><div class="label">${fmtDate(dt)}</div>
-         <div class="val">${day.temperature_2m_max[i].toFixed(0)}°F\n${f2c(day.temperature_2m_max[i])}°C</div>
+         <div class="val">${day.temperature_2m_max[i].toFixed(0)}°F ${f2c(day.temperature_2m_max[i])}°C</div>
          <div class="sub">Min ${day.temperature_2m_min[i].toFixed(0)}°F / ${f2c(day.temperature_2m_min[i])}°C</div>
          <div class="sub">${fmtTime(day.sunrise[i])} → ${fmtTime(day.sunset[i])}</div>
          <div class="sub">${WMO[day.weather_code[i]]||'—'}</div></div>`
